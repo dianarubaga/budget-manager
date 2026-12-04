@@ -4,6 +4,7 @@ from math import isfinite
 
 CATEGORIES = {"food", "transport", "housing", "salary", "entertainment", "other"}
 KINDS = {"expense", "income"}
+CURRENCIES = {"EUR", "USD"}
 
 
 def validate_transaction(kind, category, amount, date_text, currency="EUR"):
@@ -23,6 +24,6 @@ def validate_transaction(kind, category, amount, date_text, currency="EUR"):
         raise ValueError("date must be a valid YYYY-MM-DD date") from None
     if parsed.isoformat() != date_text:
         raise ValueError("date must be formatted YYYY-MM-DD")
-    if currency != "EUR":
-        raise ValueError("this release supports EUR only")
+    if currency not in CURRENCIES:
+        raise ValueError(f"unsupported currency '{currency}'; allowed: {', '.join(sorted(CURRENCIES))}")
     return number
