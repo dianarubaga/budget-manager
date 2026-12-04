@@ -14,3 +14,9 @@ def report(transactions):
     income = sum(t.amount for t in transactions if t.kind == "income")
     expenses = sum(t.amount for t in transactions if t.kind == "expense")
     return income, expenses, income - expenses
+
+def undo_transaction(transactions):
+    if not transactions:
+        raise ValueError("No transactions to undo.")
+
+    return transactions[:-1], transactions[-1]

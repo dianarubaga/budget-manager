@@ -6,10 +6,9 @@ from pathlib import Path
 
 from budget_manager.models import Transaction
 from budget_manager.validation import validate_transaction
-from budget_manager.services import report
+from budget_manager.services import report, undo_transaction
 from budget_manager.storage import save_transactions, load_transactions
-
-
+from budget_manager.cli import main
 
 class TestBudgetManager(unittest.TestCase):
 
@@ -56,6 +55,48 @@ class TestBudgetManager(unittest.TestCase):
             self.assertEqual(len(loaded), 1)
             self.assertEqual(loaded[0].amount, 20)
             self.assertEqual(loaded[0].category, "food")
+
+    
+    # Test 6: Undo removes the last transaction
+    def test_undo(self):
+        transactions = [
+            Transaction("T001", "2026-11-21", "income", "salary", 1500),
+            Transaction("T002", "2026-11-21", "expense", "food", 20)
+        ]
+
+        updated, removed = undo_transaction(transactions)
+
+        self.assertEqual(len(updated), 1)
+        self.assertEqual(removed.id, "T002")
+        self.assertEqual(updated[0].id, "T001")
+
+    # Test 7: Undo with an empty list
+    def test_undo_empty(self):
+        with self.assertRaises(ValueError):
+            undo_transaction([])
+
+    # Test 8: Undo is saved to JSON
+    def test_undo_persistence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "transactions.json"
+
+            transactions = [
+                Transaction("T001", "2026-11-21", "income", "salary", 1500),
+                Transaction("T002", "2026-11-21", "expense", "food", 20)
+            ]
+
+            save_transactions(file, transactions)
+
+            # Run the undo command
+            result = main(["--file", str(file), "undo"])
+
+            self.assertEqual(result, 0)
+
+            # Reload the JSON file
+            loaded = load_transactions(file)
+
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0].id, "T001")
 
 
 if __name__ == "__main__":

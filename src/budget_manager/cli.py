@@ -1,9 +1,10 @@
+
 """Command-line interface for the personal budget manager."""
 import argparse
 from datetime import date
 import sys
 from pathlib import Path
-from .services import add_transaction, report
+from .services import add_transaction, report, undo_transaction  # NEW
 from .storage import load_transactions, save_transactions
 
 DEFAULT_DATA = Path("data/transactions.json")
@@ -20,6 +21,7 @@ def main(argv=None):
     add.add_argument("--date", default=date.today().isoformat())
     commands.add_parser("list", help="List transactions")
     commands.add_parser("report", help="Show balance")
+    commands.add_parser("undo", help="Undo last transaction")  # NEW
     args = parser.parse_args(argv)
 
     try:
@@ -38,6 +40,10 @@ def main(argv=None):
             print(f"Total income:   {income:.2f} EUR")
             print(f"Total expenses: {expenses:.2f} EUR")
             print(f"Balance:        {balance:.2f} EUR")
+        elif args.command == "undo":  
+            transactions, removed = undo_transaction(transactions)
+            save_transactions(args.file, transactions)
+            print(f"Undid transaction {removed.id}")
     except (ValueError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
