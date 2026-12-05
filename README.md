@@ -5,7 +5,7 @@ analysing a transaction CSV file with pandas (Release 2). Release 2 checks the q
 data, reports invalid rows with the reason, calculates summaries separately for each currency,
 filters by month and category, and exports the reports as CSV files.
 
-**Reviewed version (commit):** `PASTE-COMMIT-ID-HERE`
+**Reviewed version (commit):** `53a9e85bb892119e83b0b8c559af417536f893a5`
 Release 1 (Practice 1) is preserved under the git tag `release-1`.
 
 ## Project Structure
