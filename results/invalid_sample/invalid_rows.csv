@@ -1,0 +1,19 @@
+line,id,date,kind,category,amount,currency,reason
+4,T103,2026-11-05,expense,transport,18.00,EUR,duplicate id T103 (appears 2 times; all copies rejected)
+5,T103,2026-11-06,expense,food,40.00,EUR,duplicate id T103 (appears 2 times; all copies rejected)
+6,T104,2026-02-30,expense,food,25.00,EUR,invalid date '2026-02-30' (expected a real date as YYYY-MM-DD)
+7,T105,21/11/2026,expense,food,12.00,EUR,invalid date '21/11/2026' (expected a real date as YYYY-MM-DD)
+8,T106,,expense,food,10.00,EUR,missing date
+9,T107,2026-11-08,expense,food,-20.00,EUR,amount -20.00 must be a finite number greater than 0
+10,T108,2026-11-09,expense,transport,0,EUR,amount 0 must be a finite number greater than 0
+11,T109,2026-11-10,expense,food,abc,EUR,amount 'abc' is not a number (use . as decimal point)
+12,T110,2026-11-11,expense,food,,EUR,missing amount
+13,T111,2026-11-12,expense,food,"12,50",EUR,"amount '12,50' is not a number (use . as decimal point)"
+14,T112,2026-11-13,expense,food,inf,EUR,amount inf must be a finite number greater than 0
+15,T113,2026-11-14,expense,shopping,50.00,EUR,"unknown category 'shopping' (allowed: entertainment, food, housing, other, salary, transport)"
+16,T114,2026-11-15,refund,food,10.00,EUR,invalid kind 'refund' (expected income or expense)
+17,T115,2026-11-16,Expense,food,10.00,EUR,invalid kind 'Expense' (expected income or expense)
+18,T116,2026-11-17,income,salary,100.00,GBP,"unsupported currency 'GBP' (allowed: EUR, USD)"
+19,T117,2026-11-18,expense,food,15.00,,missing currency
+20,X118,2026-11-19,expense,food,15.00,EUR,"invalid id 'X118' (expected T followed by digits, e.g. T001)"
+21,,2026-11-20,expense,food,15.00,EUR,missing id

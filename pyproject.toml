@@ -1,7 +1,7 @@
 [project]
 name = "budget-manager"
 version = "0.1.0"
-description = "Add your description here"
+description = "Personal budget manager CLI with pandas analysis of income and expenses"
 readme = "README.md"
 authors = [
     { name = "dianarubaga", email = "129985731+dianarubaga@users.noreply.github.com" }
