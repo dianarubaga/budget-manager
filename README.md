@@ -35,7 +35,7 @@ budget-manager/
 │   └── export.py        # Release 2: write reports to CSV, JSON → CSV adapter
 └── tests/
     ├── test_budget.py   # 8 Release 1 tests
-    └── test_analysis.py # 24 Release 2 tests
+    └── test_analysis.py # 25 Release 2 tests
 ```
 
 ## Setup with uv
@@ -231,7 +231,7 @@ command). This file is personal data and is ignored by git.
 uv run python -m unittest discover -s tests -v
 ```
 
-32 tests (all passing at the reviewed commit). The 24 Release 2 tests in
+33 tests (all passing at the reviewed commit). The 25 Release 2 tests in
 `tests/test_analysis.py` use expected values calculated by hand from `data/sample_valid.csv`:
 
 | Group | What is checked (examples) |
@@ -240,7 +240,7 @@ uv run python -m unittest discover -s tests -v
 | Filter | 2026-11 + food → exactly T014, T019, T021, T024 (167.40 EUR); invalid month/category rejected |
 | Boundary cases | zero expenses → share N/A; 0.01 valid but 0 invalid; 2028-02-29 valid but 2026-02-29 invalid; filter with no matches → empty result |
 | Invalid data | `sample_invalid.csv` → 3 valid, 18 invalid with the expected reason per line; the original file is unchanged; correct line numbers with blank lines; missing column, empty file, missing file |
-| Export / read-back | exported CSVs read back with `pd.read_csv` have the expected columns and values; N/A written and read back; export never overwrites the original; JSON → CSV adapter, and it refuses an empty JSON file |
+| Export / read-back | exported CSVs read back with `pd.read_csv` have the expected columns and values; N/A written and read back; export never overwrites the original; JSON → CSV adapter, and it refuses an empty JSON file; Release 1 `report` keeps currencies separate |
 
 The 8 Release 1 tests in `tests/test_budget.py` still pass (balance, validation, JSON save/load, undo).
 
@@ -278,7 +278,7 @@ difference could be a one-off. The data is also a constructed sample, not real b
 - Amounts must use `.` as decimal separator; values like `12,50` are rejected, not converted.
 - Rows with a duplicated ID are all rejected; the user must fix the file and run again.
 - Months are shown only when they contain transactions (no empty months in the summary).
-- Release 1 `add` always records EUR; `undo` only removes the last transaction.
+- Release 1 `add` always records EUR; `report` shows one block per currency; `undo` only removes the last transaction.
 - No graphical interface; single local user.
 
 ## Design and AI disclosure

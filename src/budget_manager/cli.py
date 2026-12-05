@@ -14,9 +14,9 @@ DEFAULT_DATA = Path("data/transactions.json")
 
 
 def show(title, table):
-    """Print a titled pandas table; missing percentages appear as N/A."""
+    """Print a titled pandas table with 2 decimals; missing percentages appear as N/A."""
     print(f"\n== {title} ==")
-    print(table.to_string(index=False, na_rep="N/A"))
+    print(table.to_string(index=False, na_rep="N/A", float_format="{:.2f}".format))
 
 
 def show_invalid(invalid):
@@ -120,10 +120,15 @@ def main(argv=None):
             for item in transactions:
                 print(f"{item.id} | {item.date} | {item.kind:7} | {item.category:13} | {item.amount:.2f} {item.currency}")
         elif args.command == "report":
-            income, expenses, balance = report(transactions)
-            print(f"Total income:   {income:.2f} EUR")
-            print(f"Total expenses: {expenses:.2f} EUR")
-            print(f"Balance:        {balance:.2f} EUR")
+            if not transactions:
+                print("No transactions yet.")
+            # one report per currency, so EUR and USD are never added together
+            for currency in sorted({t.currency for t in transactions}):
+                same_currency = [t for t in transactions if t.currency == currency]
+                income, expenses, balance = report(same_currency)
+                print(f"Total income:   {income:.2f} {currency}")
+                print(f"Total expenses: {expenses:.2f} {currency}")
+                print(f"Balance:        {balance:.2f} {currency}")
         elif args.command == "undo":
             transactions, removed = undo_transaction(transactions)
             save_transactions(args.file, transactions)

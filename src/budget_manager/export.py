@@ -29,7 +29,7 @@ def export_reports(valid, invalid, source, out_dir="results"):
     for name, table in tables.items():
         path = out_dir / name
         check_not_original(path, source)
-        table.to_csv(path, index=False, na_rep="N/A")
+        table.to_csv(path, index=False, na_rep="N/A", float_format="%.2f")
         written.append(path)
     return written
 
@@ -37,8 +37,10 @@ def export_reports(valid, invalid, source, out_dir="results"):
 def transactions_to_csv(transactions, output, original):
     """Adapter from Practice 1: write the JSON transactions as a CSV with the six columns."""
     check_not_original(output, original)
+    if not transactions:
+        raise ValueError(f"no transactions in {original}; add some with the 'add' command first")
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     table = pd.DataFrame([t.to_dict() for t in transactions], columns=REQUIRED_COLUMNS)
-    table.to_csv(output, index=False)
+    table.to_csv(output, index=False, float_format="%.2f")
     return len(table)

@@ -21,7 +21,8 @@ REQUIRED_COLUMNS = ["id", "date", "kind", "category", "amount", "currency"]
 
 
 def read_transactions_csv(path):
-    """Read the CSV as text and check that the six required columns exist.
+    """Read the CSV as text, check that the six required columns exist and
+    add a "line" column with the line number of each row in the file.
 
     Raises FileNotFoundError if the file does not exist and ValueError if the
     file is empty, has no transactions, or is missing columns.
@@ -44,7 +45,25 @@ def read_transactions_csv(path):
         )
     if raw.empty:
         raise ValueError(f"{path} has a header but no transactions (empty dataset)")
-    return raw[REQUIRED_COLUMNS]
+    raw = raw[REQUIRED_COLUMNS].copy()
+    raw.insert(0, "line", file_line_numbers(path, len(raw)))  # where each row is in the file
+    return raw
+
+
+def file_line_numbers(path, row_count):
+    """Line number in the file of each data row.
+
+    pandas skips blank lines, so "index + 2" is wrong when the file has blank lines.
+    Here we count the non-blank lines of the file instead: the first one is the header
+    and the next ones are the rows. If the count does not match (for example a quoted
+    value spanning two lines), we fall back to index + 2.
+    """
+    lines = [number for number, text in
+             enumerate(Path(path).read_text(encoding="utf-8").splitlines(), start=1)
+             if text.strip()]
+    if len(lines) - 1 == row_count:
+        return lines[1:]
+    return list(range(2, row_count + 2))
 
 
 def find_problems(raw):
@@ -91,16 +110,15 @@ def validate_transactions(raw):
     """Split the raw text DataFrame into (valid, invalid).
 
     valid:   typed columns (date as datetime, amount as float), ready for analysis.
-    invalid: the original text values plus the CSV line number and the reason.
+    invalid: the CSV line number, the original text values and the reason.
     """
     problems = find_problems(raw)
     is_valid = problems.eq("")
 
     invalid = raw.loc[~is_valid].copy()
-    invalid.insert(0, "line", invalid.index + 2)  # +2: header is line 1, index starts at 0
     invalid["reason"] = problems[~is_valid]
 
-    valid = raw.loc[is_valid].copy()
+    valid = raw.loc[is_valid].drop(columns="line")
     valid["date"] = pd.to_datetime(valid["date"], format="%Y-%m-%d")
     valid["amount"] = valid["amount"].astype(float)
     return valid.reset_index(drop=True), invalid.reset_index(drop=True)

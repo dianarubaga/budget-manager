@@ -5,6 +5,8 @@ EUR income  = 1500 + 120 + 1500                                  = 3120.00
 EUR expense = Oct 853.15 + Nov 885.00                             = 1738.15
 USD income  = 400.00, USD expense = 30 + 25                       = 55.00
 """
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -154,6 +156,16 @@ class TestInvalidData(unittest.TestCase):
         self.assertIn("unknown category 'shopping'", reason)
         self.assertIn("amount 'abc' is not a number", reason)
 
+    def test_line_numbers_are_correct_with_blank_lines(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = write_csv(folder, "\n"
+                                     "id,date,kind,category,amount,currency\n"
+                                     "T001,2026-11-01,income,salary,10,EUR\n"
+                                     "\n"
+                                     "T002,2026-11-02,expense,food,-5,EUR\n")
+            _, invalid = load_transactions_csv(path)
+        self.assertEqual(invalid["line"].tolist(), [5])  # line 5 in the file, not 3
+
     def test_missing_column_is_reported(self):
         with self.assertRaisesRegex(ValueError, "missing column\\(s\\): currency"):
             load_transactions_csv(DATA / "sample_missing_column.csv")
@@ -224,6 +236,31 @@ class TestExport(unittest.TestCase):
         self.assertEqual(valid["id"].tolist(), ["T001", "T002"])
         self.assertTrue(invalid.empty)
         self.assertAlmostEqual(overview(valid).loc[0, "balance"], 1480.00)
+
+    def test_release1_report_keeps_currencies_separate(self):
+        records = [
+            {"id": "T001", "date": "2026-11-01", "kind": "income", "category": "salary",
+             "amount": 100.0, "currency": "EUR"},
+            {"id": "T002", "date": "2026-11-01", "kind": "income", "category": "salary",
+             "amount": 50.0, "currency": "USD"},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            json_file = Path(folder) / "transactions.json"
+            json_file.write_text(json.dumps(records), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(main(["--file", str(json_file), "report"]), 0)
+        text = output.getvalue()
+        self.assertIn("Total income:   100.00 EUR", text)
+        self.assertIn("Total income:   50.00 USD", text)
+        self.assertNotIn("150.00", text)
+
+    def test_json_to_csv_refuses_empty_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            csv_file = Path(folder) / "out.csv"
+            result = main(["--file", str(Path(folder) / "none.json"), "to-csv", str(csv_file)])
+            self.assertEqual(result, 1)
+            self.assertFalse(csv_file.exists())
 
 
 if __name__ == "__main__":

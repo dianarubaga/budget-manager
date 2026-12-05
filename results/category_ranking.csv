@@ -1,8 +1,8 @@
 currency,category,total_expenses,currency_total_expenses,share_of_expenses_pct
-EUR,housing,1200.0,1738.15,69.04
+EUR,housing,1200.00,1738.15,69.04
 EUR,food,309.65,1738.15,17.81
-EUR,entertainment,95.5,1738.15,5.49
-EUR,transport,68.0,1738.15,3.91
-EUR,other,65.0,1738.15,3.74
-USD,other,30.0,55.0,54.55
-USD,entertainment,25.0,55.0,45.45
+EUR,entertainment,95.50,1738.15,5.49
+EUR,transport,68.00,1738.15,3.91
+EUR,other,65.00,1738.15,3.74
+USD,other,30.00,55.00,54.55
+USD,entertainment,25.00,55.00,45.45
